@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navbar prototype (test only)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Brand tokens: change these to match the client ===== */
+:root{
+  /* Colors taken from the CSS on the coursetrain.org homepage:
+     blue #325CFC, navy #152A59, muted #52627C / #5C6B82, line #E3E9F3, light bg #F8FAFF, hero #07152F, hover blue #254DDD.
+     Font: Inter (the font the homepage sections use). */
+  --ink:#152A59; --muted:#52627C; --brand:#325CFC; --accent:#325CFC; --accent-hover:#254DDD; --accent-ink:#fff;
+  --soft:#F8FAFF; --line:#E3E9F3; --white:#fff; --hero:#07152F; --placeholder:#5C6B82;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bar-h:72px;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--soft);line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f5b301;outline-offset:2px;border-radius:6px}
+
+/* ===== Header ===== */
+.nav{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--line)}
+.nav::before{content:"";display:block;height:5px;background:var(--brand)}
+.bar{position:relative;display:flex;align-items:center;gap:10px;height:var(--bar-h);padding:0 20px;max-width:1440px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--brand)}
+.logo img{display:block;height:36px;width:auto}
+.logo i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;font-style:normal;font-size:16px}
+.panel{display:flex;align-items:center;gap:16px;flex:1}
+
+.learn{display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;transition:background .15s,color .15s}
+.learn svg{transition:transform .2s}
+.learn[aria-expanded="true"]{background:#fff;color:var(--ink)}
+.learn[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+.search{position:relative;flex:1;max-width:460px}
+.search input{width:100%;height:46px;padding:0 48px 0 18px;border:1.5px solid var(--ink);border-radius:10px;font:inherit;background:#fff}
+.search input::placeholder{color:var(--placeholder)}
+.search .sgo{position:absolute;right:4px;top:4px;width:38px;height:38px;border:0;background:none;border-radius:8px;display:grid;place-items:center}
+.search .stog,.search .sx{display:none;width:44px;height:44px;border:1.5px solid var(--line);background:#fff;border-radius:50%;place-items:center}
+.search button:hover{background:var(--soft)}
+
+.right{display:flex;align-items:center;gap:6px;margin-left:auto}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-right:4px}
+.lang button{border:0;background:#fff;padding:9px 10px;font-weight:700;font-size:14px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.link{padding:10px 8px;border-radius:8px;font-weight:500;color:var(--muted)}
+.link:hover{background:var(--soft);color:var(--ink)}
+.cta{height:46px;display:inline-flex;align-items:center;padding:0 18px;white-space:nowrap;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.cta:hover{background:var(--accent-hover)}
+.burger{display:none;margin-left:auto;width:46px;height:46px;border:1.5px solid var(--line);border-radius:10px;background:#fff;place-items:center}
+
+/* ===== Mega menu ===== */
+.mega{position:absolute;left:0;right:0;top:100%;background:var(--white);border-bottom:1px solid var(--line);box-shadow:0 24px 40px -24px rgba(16,24,40,.35);
+  max-height:calc(100vh - var(--bar-h) - 5px);overflow:auto;
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility .18s}
+.mega.open{opacity:1;visibility:visible;transform:none}
+.mega-in{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:40px 28px 44px}
+.col h3{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-bottom:14px;color:var(--brand)}
+.col h4{font-size:14px;font-weight:700;margin:22px 0 8px}
+.col ul{list-style:none;padding:0}
+.col li a{display:block;padding:7px 0;color:var(--muted)}
+.col li a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.col .all{display:inline-block;margin-top:6px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(7,21,47,.55);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+.scrim.on{opacity:1;visibility:visible}
+
+/* ===== Original site items (second row) ===== */
+#sub{margin-left:6px}
+.row{display:flex;align-items:center;gap:4px;list-style:none;padding:0}
+.row>li{position:relative}
+.row a,.row .t{display:flex;align-items:center;gap:6px;padding:9px 8px;border:0;background:none;border-radius:8px;font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
+.row a:hover,.row .t:hover,.has.open>.t{background:var(--soft)}
+.row .t svg{transition:transform .2s}
+.has.open>.t svg{transform:rotate(180deg)}
+.dd{list-style:none;position:absolute;top:100%;left:0;min-width:220px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 32px -18px rgba(16,24,40,.4);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s;z-index:5}
+.dd a{font-weight:500;color:var(--muted)}
+.dd a:hover{color:var(--ink)}
+.has.open>.dd{opacity:1;visibility:visible;transform:none}
+.msub{display:none}
+@media (max-width:1400px){
+  #sub{display:none}
+  .msub{display:block;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .msub.row{flex-direction:column;align-items:stretch;gap:0}
+  .msub a,.msub .t{width:100%;justify-content:space-between;padding:12px 6px;border-radius:0}
+  .msub .dd{position:static;display:none;opacity:1;visibility:visible;transform:none;border:0;box-shadow:none;padding:0 0 6px 12px}
+  .msub .has.open>.dd{display:block}
+}
+
+/* ===== One-row desktop: search collapses to an icon ===== */
+@media (min-width:1401px){
+  .search{flex:none;max-width:none;margin-left:auto}
+  .right{margin-left:0}
+  .search .stog{display:grid}
+  .search input,.search .sgo{display:none}
+  .search.open{position:absolute;inset:0;z-index:6;background:#fff;display:flex;align-items:center;gap:10px;padding:0 24px}
+  .search.open .stog{display:none}
+  .search.open input{display:block;flex:1;max-width:none}
+  .search.open .sgo{display:grid;position:static}
+  .search.open .sx{display:grid}
+}
+
+/* ===== Demo content so the dimming is visible ===== */
+.hero{background:var(--hero);color:#fff;padding:96px 28px 120px}
+.hero div{max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(34px,5vw,60px);line-height:1.08;letter-spacing:-.03em;max-width:14ch;font-weight:800}
+.hero p{margin-top:18px;max-width:46ch;color:#c4cee0;font-size:18px}
+.hero a{display:inline-block;margin-top:28px;padding:14px 26px;border-radius:999px;background:var(--accent);font-weight:700}
+.note{max-width:1240px;margin:0 auto;padding:40px 28px;color:var(--muted)}
+
+/* ===== Tablet / mobile ===== */
+@media (max-width:1320px){
+  .link.biz{display:none}
+}
+@media (max-width:1400px){
+  .burger{display:grid}
+  .panel{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:12px;padding:16px 20px 24px;background:#fff;border-bottom:1px solid var(--line);max-height:calc(100vh - var(--bar-h) - 5px);overflow:auto}
+  .nav.menu-open .panel{display:flex}
+  .learn{justify-content:center}
+  .search{max-width:none}
+  .right{flex-wrap:wrap;margin-left:0;gap:8px}
+  .link.biz{display:block}
+  .cta{flex:1;justify-content:center}
+  .mega{position:static;max-height:none;box-shadow:none;border:0;display:none;opacity:1;visibility:visible;transform:none;order:1}
+  .mega.open{display:block}
+  .mega-in{grid-template-columns:1fr;gap:6px;padding:8px 4px}
+  .col{border-top:1px solid var(--line);padding:14px 0}
+  .scrim{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="bar">
+    <a class="logo" href="https://coursetrain.org/"><img src="https://coursetrain.org/wp-content/uploads/2026/11/Coursetrain-Blue-Purple-Logo.png" alt="Coursetrain" height="36" onerror="this.outerHTML='<i>C</i>Coursetrain'"></a>
+
+    <div class="panel" id="panel">
+      <ul class="row msub" id="msub"></ul>
+      <button class="learn" id="learn" aria-expanded="false" aria-controls="mega">
+        Learn
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <ul class="row" id="sub" aria-label="Main"></ul>
+
+      <form class="search" role="search" onsubmit="return false">
+        <button type="button" class="stog" aria-label="Open search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <input type="search" placeholder="Search for courses, topics, instructors" aria-label="Search courses">
+        <button type="submit" class="sgo" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button type="button" class="sx" aria-label="Close search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </form>
+
+      <div class="right">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" aria-pressed="true">EN</button>
+          <button type="button" aria-pressed="false">FR</button>
+        </div>
+        <a class="link" href="https://coursetrain.org/dashboard/">Sign in</a>
+        <a class="cta" href="https://coursetrain.org/student-reg/">Register for free</a>
+      </div>
+    </div>
+
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+
+  <!-- Replace each href="#" with the real page on the client's site -->
+  <nav class="mega" id="mega" aria-label="Learn">
+    <div class="mega-in">
+      <div class="col">
+        <h3>Browse by category</h3>
+        <ul><li><a href="https://coursetrain.org/course-category/accounting-finance/?tutor-course-filter-category=334">Accounting &amp; Finance</a></li><li><a href="https://coursetrain.org/course-category/ai/?tutor-course-filter-category=280">AI</a></li><li><a href="https://coursetrain.org/course-category/business-management/?tutor-course-filter-category=333">Business &amp; Management</a></li><li><a href="https://coursetrain.org/course-category/computer-science-it/?tutor-course-filter-category=336">Computer Science &amp; IT</a></li><li><a href="https://coursetrain.org/course-category/education/?tutor-course-filter-category=346">Education</a></li><li><a href="https://coursetrain.org/course-category/engineering/?tutor-course-filter-category=342">Engineering</a></li><li><a href="https://coursetrain.org/course-category/health-psychology/?tutor-course-filter-category=345">Health &amp; Psychology</a></li><li><a href="https://coursetrain.org/course-category/leadership-hr/?tutor-course-filter-category=337">Leadership &amp; HR</a></li><li><a href="https://coursetrain.org/course-category/legal/?tutor-course-filter-category=348">Legal</a></li><li><a href="https://coursetrain.org/course-category/marketing-communication/?tutor-course-filter-category=339">Marketing &amp; Communication</a></li><li><a href="https://coursetrain.org/course-category/project-management/?tutor-course-filter-category=340">Project Management</a></li><li><a href="https://coursetrain.org/course-category/risk-compliance/?tutor-course-filter-category=338">Risk &amp; Compliance</a></li><li><a href="https://coursetrain.org/course-category/supply-chain-logistics/?tutor-course-filter-category=341">Supply Chain &amp; Logistics</a></li></ul>
+        <a class="all" href="https://coursetrain.org/courses/">View all 240+ courses</a>
+      </div>
+      <div class="col">
+        <h3>Learning pathways</h3>
+        <ul><li><a href="https://coursetrain.org/courses/foundations-of-public-relations/">Public Relations</a></li><li><a href="https://coursetrain.org/courses/introduction-to-fraud-investigation/">Anti Money Laundering</a></li><li><a href="https://coursetrain.org/courses/fundamentals-of-project-management/">Management</a></li><li><a href="https://coursetrain.org/courses/foundations-of-leadership-and-organizational-behavior/">Leadership</a></li></ul>
+        <h4>Artificial intelligence</h4>
+        <ul><li><a href="https://coursetrain.org/courses/ai-for-business-operations-using-artificial-intelligence-to-automate-work-improve-decisions-and-reduce-costs/">AI for Business Operations</a></li><li><a href="https://coursetrain.org/courses/ai-art-direction-for-advertising-and-brand-campaigns/">AI Art Direction for Advertising</a></li><li><a href="https://coursetrain.org/courses/prompt-engineering/">Prompt Engineering</a></li></ul>
+        <a class="all" href="https://coursetrain.org/course-category/ai/?tutor-course-filter-category=280">Explore all AI courses</a>
+      </div>
+      <div class="col">
+        <h3>Featured courses</h3>
+        <ul><li><a href="https://coursetrain.org/courses/pr-strategy-and-planning/">PR Strategy and Planning</a></li><li><a href="https://coursetrain.org/courses/digital-and-social-media-pr/">Digital and Social Media PR</a></li><li><a href="https://coursetrain.org/courses/aml-investigative-techniques/">AML Investigative Techniques</a></li><li><a href="https://coursetrain.org/courses/building-and-managing-an-aml-team/">Building and Managing an AML Team</a></li><li><a href="https://coursetrain.org/courses/project-planning-and-scheduling-2/">Project Planning and Scheduling</a></li><li><a href="https://coursetrain.org/courses/project-leadership-and-team-management/">Project Leadership and Team Management</a></li><li><a href="https://coursetrain.org/courses/corporate-governance-ethics-and-compliance/">Corporate Governance, Ethics and Compliance</a></li><li><a href="https://coursetrain.org/courses/crisis-management-and-response/">Crisis Management and Response</a></li></ul>
+        <a class="all" href="https://coursetrain.org/courses/">Browse the full catalogue</a>
+      </div>
+      <div class="col">
+        <h3>Programmes &amp; partners</h3>
+        <ul><li><a href="https://coursetrain.org/professional-certification/">Professional certification</a></li><li><a href="https://coursetrain.org/microcredentials/">Microcredentials</a></li><li><a href="https://coursetrain.org/undergraduate-postgraduate/">Undergraduate &amp; postgraduate</a></li><li><a href="https://coursetrain.org/masters-degree-programs/">Master’s degree programs</a></li><li><a href="https://coursetrain.org/doctoral-degree-programs/">Doctoral degree programs</a></li></ul>
+        <h4>Partners</h4>
+        <ul><li><a href="https://coursetrain.org/ny-institute-of-finance/">NYIF</a></li><li><a href="https://coursetrain.org/gafm/">GAFM</a></li><li><a href="https://coursetrain.org/lincoln-university/">Lincoln University</a></li></ul>
+        <a class="all" href="https://coursetrain.org/home/universities-partners/">View all partners</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<main>
+  <section class="hero"><div>
+    <h1>Placeholder headline for the hero</h1>
+    <p>Page content sits here so you can see the menu dim and blur it. The real hero is the next piece of work.</p>
+    <a href="#">Explore courses</a>
+  </div></section>
+  <p class="note">Test checklist: hover or click Learn, press Esc to close, Tab through the links, then narrow the window below 1400px to test the mobile menu.</p>
+</main>
+
+<script>
+(function(){
+  var nav=document.getElementById('nav'), learn=document.getElementById('learn'),
+      mega=document.getElementById('mega'), scrim=document.getElementById('scrim'),
+      burger=document.getElementById('burger'), t;
+  var desktop=function(){return window.matchMedia('(min-width:1401px) and (hover:hover)').matches};
+
+  function set(open){
+    mega.classList.toggle('open',open);
+    scrim.classList.toggle('on',open);
+    learn.setAttribute('aria-expanded',open);
+  }
+  learn.addEventListener('click',function(){set(learn.getAttribute('aria-expanded')!=='true')});
+
+  [learn,mega].forEach(function(el){
+    el.addEventListener('mouseenter',function(){ if(desktop()){clearTimeout(t);set(true)} });
+    el.addEventListener('mouseleave',function(){ if(desktop()){t=setTimeout(function(){set(false)},160)} });
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ set(false); learn.focus(); }
+  });
+  document.addEventListener('click',function(e){
+    if(!nav.contains(e.target)) set(false);
+  });
+  scrim.addEventListener('click',function(){set(false)});
+
+  burger.addEventListener('click',function(){
+    var o=nav.classList.toggle('menu-open');
+    burger.setAttribute('aria-expanded',o);
+    if(!o) set(false);
+  });
+
+  var sf=document.querySelector('.search'), stog=sf.querySelector('.stog'), si=sf.querySelector('input');
+  stog.addEventListener('click',function(){set(false);closeSubs();sf.classList.add('open');si.focus()});
+  sf.querySelector('.sx').addEventListener('click',function(){sf.classList.remove('open');stog.focus()});
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&sf.classList.contains('open')){sf.classList.remove('open');stog.focus()} });
+
+  /* ===== ORIGINAL SITE ITEMS (taken from coursetrain.org) ===== */
+  var ITEMS=[
+    {t:'Courses',h:'https://coursetrain.org/courses/'},
+    {t:'Professional Courses',h:'#',sub:[
+      {t:'NYIF',h:'https://coursetrain.org/ny-institute-of-finance/'},
+      {t:'GAFM',h:'https://coursetrain.org/gafm/'}
+    ]},
+    {t:'Partners',h:'#',sub:[
+      {t:'Lincoln University',h:'https://coursetrain.org/lincoln-university/'},
+      {t:'AWS Training &amp; Certification',h:'https://aws.amazon.com/',x:1},
+      {t:'All partners',h:'https://coursetrain.org/home/universities-partners/'}
+    ]},
+    {t:'For Business',h:'https://coursetrain.org/coursetrain-for-business/'},
+    {t:'Our Leadership',h:'https://coursetrain.org/leadership/'}
+  ];
+  var chev='<svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var html=ITEMS.map(function(i){
+    if(!i.sub) return '<li><a href="'+i.h+'">'+i.t+'</a></li>';
+    return '<li class="has"><button type="button" class="t" aria-expanded="false">'+i.t+chev+'</button><ul class="dd">'+
+      i.sub.map(function(s){return '<li><a href="'+s.h+'"'+(s.x?' target="_blank" rel="noopener"':'')+'>'+s.t+'</a></li>'}).join('')+'</ul></li>';
+  }).join('');
+  document.getElementById('sub').innerHTML=html;
+  document.getElementById('msub').innerHTML=html;
+
+  function closeSubs(except){
+    document.querySelectorAll('.has.open').forEach(function(h){
+      if(h!==except){h.classList.remove('open');h.querySelector('.t').setAttribute('aria-expanded','false')}
+    });
+  }
+  document.querySelectorAll('.has').forEach(function(h){
+    var b=h.querySelector('.t');
+    b.addEventListener('click',function(){
+      var o=!h.classList.contains('open'); closeSubs(h);
+      h.classList.toggle('open',o); b.setAttribute('aria-expanded',o);
+    });
+    h.addEventListener('mouseenter',function(){ if(desktop()){closeSubs(h);set(false);h.classList.add('open');b.setAttribute('aria-expanded','true')} });
+    h.addEventListener('mouseleave',function(){ if(desktop()){h.classList.remove('open');b.setAttribute('aria-expanded','false')} });
+  });
+  document.addEventListener('click',function(e){ if(!e.target.closest('.has')) closeSubs(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSubs(); });
+
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.lang button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+    });
+  });
+})();
+</script>
+</body>
+</html>
